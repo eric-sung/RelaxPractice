@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">RelaxPractice</string>
+    <string name="breathing_426_title">4-2-6 呼吸法</string>
+    <string name="alternate_nostril_title">交替鼻孔呼吸</string>
+    <string name="grounding_title">5-4-3-2-1 感官锚定</string>
+    <string name="start">开始</string>
+    <string name="stop">停止</string>
+    <string name="inhale">吸气</string>
+    <string name="exhale">呼气</string>
+    <string name="hold">屏息</string>
+    <string name="breathe_in">用鼻吸气</string>
+    <string name="breathe_out">用嘴呼气</string>
+    <string name="left_nostril">左鼻孔</string>
+    <string name="right_nostril">右鼻孔</string>
+    <string name="what_do_you_see">你看到什么？</string>
+    <string name="what_do_you_hear">你听到什么？</string>
+    <string name="what_do_you_feel">你感觉到什么？</string>
+    <string name="what_do_you_smell">你闻到什么？</string>
+    <string name="what_do_you_taste">你尝到什么？</string>
+</resources>
