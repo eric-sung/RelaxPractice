@@ -8,6 +8,8 @@ import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,37 +47,25 @@ fun HomeScreen(navController: NavController) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.Center
         ) {
+            // Welcome content for home screen
             Text(
-                text = "选择一种放松技巧来缓解焦虑",
-                style = MaterialTheme.typography.titleLarge,
+                text = "欢迎使用放松练习",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
-
-            TechniqueCard(
-                title = "4-2-6 呼吸法",
-                description = "缓慢用鼻吸气4秒，屏息2秒，缓慢用嘴呼气6秒。激活副交感神经，降低心率。",
-                icon = Icons.Default.Air,
-                onClick = { navController.navigate(Screen.Breathing426.route) }
-            )
-
-            TechniqueCard(
-                title = "交替鼻孔呼吸",
-                description = "交替使用左右鼻孔呼吸，平衡自主神经系统，适合日常压力累积时的快速放松。",
-                icon = Icons.Default.SelfImprovement,
-                onClick = { navController.navigate(Screen.AlternateNostril.route) }
-            )
-
-            TechniqueCard(
-                title = "5-4-3-2-1 感官锚定",
-                description = "依次识别5种看到的物体、4种声音、3种触感、2种气味和1种味道，阻断思维反刍。",
-                icon = Icons.Default.Visibility,
-                onClick = { navController.navigate(Screen.Grounding.route) }
+            
+            Text(
+                text = "使用底部导航栏访问不同功能\n\n🧘‍♀️ 放松 - 缓解焦虑技巧\n📝 记录 - 追踪焦虑发作\n📊 统计 - 分析模式和趋势",
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = 24.sp
             )
         }
     }
