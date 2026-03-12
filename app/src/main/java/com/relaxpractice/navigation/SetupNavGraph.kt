@@ -5,6 +5,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.relaxpractice.data.repository.AnxietyRepository
 import com.relaxpractice.screens.HomeScreen
 import com.relaxpractice.screens.Breathing426Screen
 import com.relaxpractice.screens.AlternateNostrilScreen
@@ -12,9 +13,14 @@ import com.relaxpractice.screens.GroundingScreen
 import com.relaxpractice.screens.EpisodeRecordingScreen
 import com.relaxpractice.screens.StatisticsScreen
 import com.relaxpractice.screens.RelaxationScreen
+import com.relaxpractice.viewmodel.AnxietyViewModel
 
 @Composable
-fun SetupNavGraph(navController: NavHostController) {
+fun SetupNavGraph(
+    navController: NavHostController,
+    repository: AnxietyRepository,
+    anxietyViewModel: AnxietyViewModel
+) {
     NavHost(
         navController = navController,
         startDestination = BottomNavItem.Home.route
@@ -26,10 +32,18 @@ fun SetupNavGraph(navController: NavHostController) {
             RelaxationScreen(navController = navController)
         }
         composable(BottomNavItem.Recording.route) {
-            EpisodeRecordingScreen(navController = navController)
+            EpisodeRecordingScreen(
+                navController = navController,
+                repository = repository,
+                anxietyViewModel = anxietyViewModel
+            )
         }
         composable(BottomNavItem.Statistics.route) {
-            StatisticsScreen(navController = navController)
+            StatisticsScreen(
+                navController = navController,
+                repository = repository,
+                anxietyViewModel = anxietyViewModel
+            )
         }
         
         // Detail screens for relaxation techniques

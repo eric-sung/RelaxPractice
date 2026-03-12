@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarToday
@@ -21,17 +22,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.relaxpractice.data.SymptomTags
 import com.relaxpractice.data.database.AnxietyEpisode
+import com.relaxpractice.data.repository.AnxietyRepository
+import com.relaxpractice.viewmodel.AnxietyViewModel
 import java.time.LocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EpisodeRecordingScreen(navController: NavController) {
+fun EpisodeRecordingScreen(
+    navController: NavController,
+    repository: AnxietyRepository,
+    anxietyViewModel: AnxietyViewModel
+) {
     var selectedSymptoms by remember { mutableStateOf(setOf<String>()) }
     var selectedTriggers by remember { mutableStateOf(setOf<String>()) }
     var selectedIntensity by remember { mutableStateOf(5) }
@@ -41,6 +49,59 @@ fun EpisodeRecordingScreen(navController: NavController) {
     var stressLevel by remember { mutableStateOf(3) }
     var sleepHours by remember { mutableStateOf("7") }
     var caffeineIntake by remember { mutableStateOf("0") }
+
+    val isLoading by anxietyViewModel.isLoading.collectAsState()
+    val errorMessage by anxietyViewModel.errorMessage.collectAsState()
+
+    LaunchedEffect(errorMessage.value) {
+        errorMessage.value?.let {
+            // Show snackbar or toast for error
+            anxietyViewModel.clearError()
+        }
+    }
+
+    fun validateAndSave(): Boolean {
+        // Validate sleep hours
+        val sleepValue = sleepHours.toFloatOrNull()
+        if (sleepValue == null || sleepValue < 0 || sleepValue > 24) {
+            return false
+        }
+
+        // Validate caffeine intake
+        val caffeineValue = caffeineIntake.toIntOrNull()
+        if (caffeineValue == null || caffeineValue < 0) {
+            return false
+        }
+
+        // Convert duration string to minutes
+        val durationMinutes = when (selectedDuration) {
+            "少于5分钟" -> 3
+            "5-15分钟" -> 10
+            "15-30分钟" -> 22
+            "30分钟-1小时" -> 45
+            "1-2小时" -> 90
+            "2-4小时" -> 180
+            "4小时以上" -> 240
+            else -> 10
+        }
+
+        val episode = AnxietyEpisode(
+            timestamp = LocalDateTime.now(),
+            intensity = selectedIntensity,
+            duration = durationMinutes,
+            symptoms = selectedSymptoms.toList(),
+            triggers = selectedTriggers.toList(),
+            notes = notes,
+            location = selectedLocation,
+            weather = "",
+            sleepHours = sleepValue,
+            caffeineIntake = caffeineValue,
+            stressLevel = stressLevel
+        )
+
+        anxietyViewModel.saveEpisode(episode)
+        return true
+    }
 
     Scaffold(
         topBar = {
@@ -56,12 +117,20 @@ fun EpisodeRecordingScreen(navController: NavController) {
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    // Save episode logic here
-                    navController.navigateUp()
+                    if (validateAndSave()) {
+                        navController.navigateUp()
+                    }
                 },
                 containerColor = MaterialTheme.colorScheme.primary
             ) {
-                Icon(Icons.Default.Save, contentDescription = "保存")
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Icon(Icons.Default.Save, contentDescription = "保存")
+                }
             }
         }
     ) { paddingValues ->
@@ -200,7 +269,11 @@ fun EpisodeRecordingScreen(navController: NavController) {
                         onValueChange = { sleepHours = it },
                         label = { Text("昨晚睡眠时长 (小时)") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = sleepHours.toFloatOrNull() == null || 
+                                (sleepHours.toFloatOrNull() ?: 0f) < 0 || 
+                                (sleepHours.toFloatOrNull() ?: 0f) > 24
                     )
 
                     // Caffeine Intake
@@ -209,7 +282,10 @@ fun EpisodeRecordingScreen(navController: NavController) {
                         onValueChange = { caffeineIntake = it },
                         label = { Text("今日咖啡因摄入 (杯)") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = caffeineIntake.toIntOrNull() == null || 
+                                (caffeineIntake.toIntOrNull() ?: -1) < 0
                     )
 
                     // Notes

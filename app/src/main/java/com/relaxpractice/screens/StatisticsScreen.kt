@@ -19,42 +19,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.relaxpractice.data.database.AnxietyEpisode
+import com.relaxpractice.data.repository.AnxietyRepository
+import com.relaxpractice.viewmodel.AnxietyViewModel
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StatisticsScreen(navController: NavController) {
-    // Mock data for demonstration - replace with actual data from repository
-    val mockEpisodes = listOf(
-        AnxietyEpisode(
-            id = 1,
-            timestamp = LocalDateTime.now().minusDays(1),
-            intensity = 7,
-            duration = 15,
-            symptoms = listOf("心悸", "手抖", "呼吸困难"),
-            triggers = listOf("工作压力"),
-            notes = "会议期间发作"
-        ),
-        AnxietyEpisode(
-            id = 2,
-            timestamp = LocalDateTime.now().minusDays(3),
-            intensity = 5,
-            duration = 10,
-            symptoms = listOf("胸闷", "头晕"),
-            triggers = listOf("睡眠不足"),
-            notes = "早上起床后"
-        ),
-        AnxietyEpisode(
-            id = 3,
-            timestamp = LocalDateTime.now().minusDays(5),
-            intensity = 8,
-            duration = 30,
-            symptoms = listOf("心悸", "出汗", "恐慌感", "失控感"),
-            triggers = listOf("社交场合", "人群拥挤"),
-            notes = "商场购物时"
-        )
-    )
+fun StatisticsScreen(
+    navController: NavController,
+    repository: AnxietyRepository,
+    anxietyViewModel: AnxietyViewModel
+) {
+    val episodes by anxietyViewModel.episodes.collectAsState()
+    val isLoading by anxietyViewModel.isLoading.collectAsState()
+
+    LaunchedEffect(Unit) {
+        // Episodes are already loaded by ViewModel
+    }
 
     Scaffold(
         topBar = {
@@ -68,36 +50,45 @@ fun StatisticsScreen(navController: NavController) {
             )
         }
     ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Overview Stats
-            item {
-                OverviewStatsCard(episodes = mockEpisodes)
+        if (isLoading) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
             }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Overview Stats
+                item {
+                    OverviewStatsCard(episodes = episodes)
+                }
 
-            // Intensity Trend
-            item {
-                IntensityTrendCard(episodes = mockEpisodes)
-            }
+                // Intensity Trend
+                item {
+                    IntensityTrendCard(episodes = episodes)
+                }
 
-            // Symptom Frequency
-            item {
-                SymptomFrequencyCard(episodes = mockEpisodes)
-            }
+                // Symptom Frequency
+                item {
+                    SymptomFrequencyCard(episodes = episodes)
+                }
 
-            // Trigger Analysis
-            item {
-                TriggerAnalysisCard(episodes = mockEpisodes)
-            }
+                // Trigger Analysis
+                item {
+                    TriggerAnalysisCard(episodes = episodes)
+                }
 
-            // Recent Episodes
-            item {
-                RecentEpisodesCard(episodes = mockEpisodes)
+                // Recent Episodes
+                item {
+                    RecentEpisodesCard(episodes = episodes)
+                }
             }
         }
     }

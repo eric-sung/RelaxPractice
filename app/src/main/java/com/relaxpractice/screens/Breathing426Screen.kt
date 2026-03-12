@@ -20,15 +20,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import kotlinx.coroutines.delay
+import com.relaxpractice.constants.AppConstants
+import com.relaxpractice.screens.BreathingPhase
+import com.relaxpractice.viewmodel.BreathingViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Breathing426Screen(navController: NavController) {
-    var isRunning by remember { mutableStateOf(false) }
-    var currentPhase by remember { mutableStateOf(BreathingPhase.INHALE) }
-    var countdown by remember { mutableStateOf(4) }
-    var cycles by remember { mutableStateOf(0) }
+    val breathingViewModel: BreathingViewModel = viewModel()
+    
+    val isRunning by breathingViewModel.isRunning.collectAsState()
+    val currentPhase by breathingViewModel.currentPhase.collectAsState()
+    val countdown by breathingViewModel.countdown.collectAsState()
+    val cycles by breathingViewModel.cycles.collectAsState()
     
     val scale by animateFloatAsState(
         targetValue = when (currentPhase) {
@@ -38,51 +43,14 @@ fun Breathing426Screen(navController: NavController) {
         },
         animationSpec = tween(
             durationMillis = when (currentPhase) {
-                BreathingPhase.INHALE -> 4000
-                BreathingPhase.HOLD -> 2000
-                BreathingPhase.EXHALE -> 6000
+                BreathingPhase.INHALE -> AppConstants.INHALE_DURATION
+                BreathingPhase.HOLD -> AppConstants.HOLD_DURATION
+                BreathingPhase.EXHALE -> AppConstants.EXHALE_DURATION
             },
             easing = LinearEasing
         ),
         label = "breathing_scale"
     )
-    
-    LaunchedEffect(isRunning) {
-        if (isRunning) {
-            while (isRunning && cycles < 50) { // 5-10 minutes, approximately 50 cycles
-                when (currentPhase) {
-                    BreathingPhase.INHALE -> {
-                        countdown = 4
-                        for (i in 4 downTo 1) {
-                            countdown = i
-                            delay(1000)
-                        }
-                        currentPhase = BreathingPhase.HOLD
-                    }
-                    BreathingPhase.HOLD -> {
-                        countdown = 2
-                        for (i in 2 downTo 1) {
-                            countdown = i
-                            delay(1000)
-                        }
-                        currentPhase = BreathingPhase.EXHALE
-                    }
-                    BreathingPhase.EXHALE -> {
-                        countdown = 6
-                        for (i in 6 downTo 1) {
-                            countdown = i
-                            delay(1000)
-                        }
-                        currentPhase = BreathingPhase.INHALE
-                        cycles++
-                    }
-                }
-            }
-            if (cycles >= 50) {
-                isRunning = false
-            }
-        }
-    }
     
     Scaffold(
         topBar = {
@@ -161,7 +129,13 @@ fun Breathing426Screen(navController: NavController) {
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     FloatingActionButton(
-                        onClick = { isRunning = !isRunning },
+                        onClick = { 
+                            if (isRunning) {
+                                breathingViewModel.stopBreathing()
+                            } else {
+                                breathingViewModel.startBreathing()
+                            }
+                        },
                         containerColor = MaterialTheme.colorScheme.primary
                     ) {
                         Icon(
@@ -173,12 +147,7 @@ fun Breathing426Screen(navController: NavController) {
                     
                     if (isRunning) {
                         FloatingActionButton(
-                            onClick = {
-                                isRunning = false
-                                currentPhase = BreathingPhase.INHALE
-                                countdown = 4
-                                cycles = 0
-                            },
+                            onClick = { breathingViewModel.resetBreathing() },
                             containerColor = MaterialTheme.colorScheme.secondary
                         ) {
                             Text(
